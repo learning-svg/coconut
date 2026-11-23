@@ -171,8 +171,9 @@
         <div class="card">
             <h3 class="card-title">繳交作業 / 留言給老師</h3>
             <textarea id="hw-message" placeholder="老師好，這是我的功課 (Teacher, this is my homework...)" style="width:100%; height:70px; margin-bottom:14px; border-radius:12px; border:2px solid var(--border-color); padding:10px; font-size:14px; resize:none; background:#FDFBF6; color:var(--coffee-deep); font-family:inherit;"></textarea>
-            <input type="file" id="hw-file" style="margin-bottom:14px; width:100%; font-size:14px;" accept="image/*,.pdf,.mp3">
-            <button class="btn-cancel" style="width:100%; background:var(--blush); color:#fff; border-color:var(--blush);" onclick="submitHomeworkToTeacher()">安全送出給老師</button>
+            <input type="file" id="hw-file" multiple style="margin-bottom:6px; width:100%; font-size:14px;" accept="image/*,.pdf,.mp3">
+            <div style="font-size:12px; color:var(--text-soft); margin-bottom:14px; line-height:1.6;">可一次選擇多張，最多 5 個檔案；照片會自動壓縮，上傳更快</div>
+            <button class="btn-cancel" style="width:100%; background:var(--blush); color:#fff; border-color:var(--blush);" onclick="submitHomeworkToTeacher()">送出給老師</button>
         </div>
 
         <div class="card"><h3 class="card-title">未來兩週課表</h3><div id="upcoming-list"></div></div>
@@ -538,9 +539,9 @@
                 const leaves = Number(student.leavesThisMonth) || 0;
                 html += `<div class="card"><h3 class="card-title">${esc(student.studentName)}</h3>`;
                 if (leaves >= 2) {
-                    html += `<div style="background:#FBF0E4; border:2px solid var(--blush); border-radius:12px; padding:12px 14px; margin-bottom:12px;">
-                        <div style="font-size:14px; font-weight:700; color:#7A4A2B; margin-bottom:4px;">本月已請假 ${leaves} 次</div>
-                        <div style="font-size:13px; color:#7A4A2B; line-height:1.6;">同一時段連續兩週請假，將無法保留該時段預約。<br>如需保留原本的上課時間，請告知客服，謝謝您</div>
+                    html += `<div class="leave-notice" style="background:#FBF0E4; border:2px solid var(--blush); border-radius:12px; padding:12px 14px; margin-bottom:12px;">
+                        <div style="font-size:14px; font-weight:700; color:#7A4A2B; margin-bottom:8px;">這堂課本月已請假 ${leaves} 次</div>
+                        <div style="font-size:13px; color:#7A4A2B; line-height:1.6; border-top:1px solid rgba(122,74,43,0.2); padding-top:8px;"><b>請假規範</b><br>同一時段連續兩週請假，將無法保留該時段預約。<br>如需保留原本的上課時間，請告知客服，謝謝您</div>
                     </div>`;
                 }
                 classes.forEach(course => {
@@ -753,8 +754,13 @@
                     ? `<div style="font-size:13px;color:#555;font-style:italic;">${esc(r.feedbackEn)}</div>` : '';
                 let hwBlock;
                 if (r.homework && r.homework.hasSubmission) {
-                    const link = (r.homework.fileUrl && r.homework.fileUrl !== '無附件')
-                        ? `<div style="font-size:13px;margin-top:4px;"><a href="${esc(r.homework.fileUrl)}" target="_blank" style="color:var(--blush);font-weight:bold;">Open homework file</a></div>` : '';
+                    // 👑 學生可一次上傳多個檔案，E 欄存成「網址1, 網址2」，這裡拆開各給一個連結
+                    const hwFileUrls = (r.homework.fileUrl && r.homework.fileUrl !== '無附件')
+                        ? r.homework.fileUrl.split(/[,\s]+/).filter(u => /^https?:\/\//i.test(u)) : [];
+                    const link = hwFileUrls.length > 0
+                        ? '<div style="font-size:13px;margin-top:4px;">' + hwFileUrls.map((u, i) =>
+                            `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" style="color:var(--blush);font-weight:bold;display:block;${i > 0 ? 'margin-top:4px;' : ''}">${hwFileUrls.length === 1 ? 'Open homework file' : 'Open homework file ' + (i + 1)}</a>`
+                          ).join('') + '</div>' : '';
                     // 👑 學生留言獨立成醒目區塊 (綠色，與作業檔案分開)
                     const msgBlock = r.homework.comment
                         ? `<div style="background:#EEF2E4;padding:10px;border-radius:8px;border:1px solid var(--leaf);margin-bottom:8px;">
@@ -989,10 +995,33 @@
             });
         }
 
+        // 👑 請假成功後，在該學生卡片最上方即時插入／更新橘色提醒框（不用關掉重開）
+        function updateLeaveNotice(buttonElement, n) {
+            const card = buttonElement.closest('.card');
+            if (!card) return;
+            let notice = card.querySelector('.leave-notice');
+            if (!notice) {
+                notice = document.createElement('div');
+                notice.className = 'leave-notice';
+                notice.style.cssText = 'background:#FBF0E4; border:2px solid var(--blush); border-radius:12px; padding:12px 14px; margin-bottom:12px;';
+                const title = card.querySelector('.card-title');
+                if (title && title.nextSibling) card.insertBefore(notice, title.nextSibling);
+                else card.appendChild(notice);
+            }
+            notice.innerHTML = `<div style="font-size:14px; font-weight:700; color:#7A4A2B; margin-bottom:8px;">這堂課本月已請假 ${n} 次</div>
+                <div style="font-size:13px; color:#7A4A2B; line-height:1.6; border-top:1px solid rgba(122,74,43,0.2); padding-top:8px;"><b>請假規範</b><br>同一時段連續兩週請假，將無法保留該時段預約。<br>如需保留原本的上課時間，請告知客服，謝謝您</div>`;
+        }
+
         function handleCancelClass(eventId, startTimeMs, buttonElement) {
             // 👑 請假要填原因，系統會翻成英文讓老師看得懂
             Swal.fire({
                 title: '申請請假',
+                html: `<div style="text-align:left; background:#FBF0E4; border:1px solid var(--blush); border-radius:10px; padding:12px 14px; margin-bottom:14px; font-size:13px; color:#7A4A2B; line-height:1.7;">
+                    <div style="font-weight:700; margin-bottom:6px;">請假規範</div>
+                    ・距離上課不足 30 分鐘將無法請假<br>
+                    ・同一時段連續兩週請假，將無法保留該時段預約<br>
+                    ・如需保留原本的上課時間，請告知客服
+                </div>`,
                 input: 'textarea',
                 inputLabel: '請簡短說明請假原因',
                 inputPlaceholder: '例如：身體不舒服、學校活動、家庭因素',
@@ -1015,10 +1044,74 @@
                             body: JSON.stringify({ action: 'liffCancel', userId: currentUserId, eventId: eventId, startTimeMs: startTimeMs, reason: reason })
                         });
                         const resultJson = await response.json();
-                        if (resultJson.status === 'success') { Swal.fire('成功！', '課程已順利請假。', 'success'); buttonElement.innerText = '已請假'; }
+                        if (resultJson.status === 'success') {
+                            buttonElement.innerText = '已請假';
+                            // 👑 本月第 2 次以上請假 → 成功訊息裡一併告知規範，並即時更新上方提醒框
+                            const n = Number(resultJson.leavesThisMonth) || 0;
+                            if (n >= 2) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: '已為您請假',
+                                    html: `<div style="text-align:left; font-size:14px; line-height:1.7;">
+                                        課程已順利請假。<br>
+                                        這是這堂課本月第 <b>${n}</b> 次請假。<br><br>
+                                        <div style="background:#FBF0E4; border:1px solid var(--blush); border-radius:10px; padding:12px 14px; color:#7A4A2B; font-size:13px; line-height:1.7;">
+                                        <b>請假規範</b><br>
+                                        同一時段連續兩週請假，將無法保留該時段預約。<br>
+                                        如需保留原本的上課時間，請告知客服，謝謝您
+                                        </div></div>`,
+                                    confirmButtonColor: 'var(--blush)'
+                                });
+                                updateLeaveNotice(buttonElement, n);
+                            } else {
+                                Swal.fire('成功！', '課程已順利請假。', 'success');
+                            }
+                        }
                         else { Swal.fire('無法取消', resultJson.message || '距離上課已不足 30 分鐘。', 'error'); buttonElement.innerText = '申請請假'; buttonElement.disabled = false; }
                     } catch (error) { Swal.fire('連線錯誤', '請稍後再試。', 'error'); buttonElement.innerText = '申請請假'; buttonElement.disabled = false; }
                 }
+            });
+        }
+
+        // 👑 一次最多幾個檔案
+        const MAX_HW_FILES = 5;
+
+        // 👑 把檔案轉成上傳用的 base64。
+        //    照片先縮到長邊 1600px、JPEG 85%，一張 3MB 的手機照通常會降到 300KB 左右，
+        //    這樣一次傳 5 張也不會超過 Apps Script 的請求上限。壓縮失敗時退回原檔。
+        function readAsBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve({ name: file.name, mimeType: file.type || 'application/octet-stream', base64: reader.result.split(',')[1] });
+                reader.onerror = () => reject(new Error('檔案讀取失敗'));
+                reader.readAsDataURL(file);
+            });
+        }
+        function fileToPayload(file) {
+            if (!file.type || !file.type.startsWith('image/')) return readAsBase64(file);
+            return new Promise((resolve) => {
+                const url = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        const MAX_EDGE = 1600;
+                        let w = img.naturalWidth || img.width, hgt = img.naturalHeight || img.height;
+                        const longest = Math.max(w, hgt);
+                        if (longest > MAX_EDGE) { const r = MAX_EDGE / longest; w = Math.round(w * r); hgt = Math.round(hgt * r); }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w; canvas.height = hgt;
+                        canvas.getContext('2d').drawImage(img, 0, 0, w, hgt);
+                        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                        URL.revokeObjectURL(url);
+                        const base = (file.name || 'photo').replace(/\.[^.]+$/, '');
+                        resolve({ name: base + '.jpg', mimeType: 'image/jpeg', base64: dataUrl.split(',')[1] });
+                    } catch (e) {
+                        URL.revokeObjectURL(url);
+                        resolve(readAsBase64(file));
+                    }
+                };
+                img.onerror = () => { URL.revokeObjectURL(url); resolve(readAsBase64(file)); };
+                img.src = url;
             });
         }
 
@@ -1031,22 +1124,29 @@
             Swal.fire({ title: '上傳分發中...', text: '正在將檔案安全投遞給外師，請勿關閉', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
 
             try {
-                let fileData = null;
-                if (fileInput.files.length > 0) {
-                    const file = fileInput.files[0];
-                    if (file.size > 5 * 1024 * 1024) { Swal.fire('檔案過大', '檔案請小於 5MB', 'warning'); return; }
-                    fileData = { name: file.name, mimeType: file.type, base64: await new Promise((r) => { const reader = new FileReader(); reader.onload = () => r(reader.result.split(',')[1]); reader.readAsDataURL(file); }) };
+                // 👑 2026-11-23：改為支援多檔（最多 5 個），照片先在手機端壓縮再上傳
+                const picked = Array.from(fileInput.files || []);
+                if (picked.length > MAX_HW_FILES) {
+                    Swal.fire('檔案太多', `一次最多 ${MAX_HW_FILES} 個檔案，請分兩次上傳`, 'warning'); return;
+                }
+                const filesData = [];
+                for (const file of picked) {
+                    if (!file.type.startsWith('image/') && file.size > 5 * 1024 * 1024) {
+                        Swal.fire('檔案過大', `「${file.name}」超過 5MB，請改傳小一點的檔案`, 'warning'); return;
+                    }
+                    filesData.push(await fileToPayload(file));
                 }
 
                 const response = await fetch(GAS_WEB_APP_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ action: 'uploadHomework', studentName: currentStudent, userId: currentUserId, message: message, fileData: fileData })
+                    body: JSON.stringify({ action: 'uploadHomework', studentName: currentStudent, userId: currentUserId, message: message, filesData: filesData })
                 });
 
                 const resultJson = await response.json();
                 if (resultJson.status === 'success') {
-                    Swal.fire('成功！', '作業已送達外師 LINE 聊天室！', 'success');
+                    const cnt = Number(resultJson.fileCount) || 0;
+                    Swal.fire('成功！', cnt > 0 ? `已送出 ${cnt} 個檔案給老師！` : '已送出給老師！', 'success');
                     document.getElementById('hw-message').value = ''; fileInput.value = '';
                 } else { Swal.fire('提示', resultJson.message || '分發失敗，外師目前可能未綁定 LINE 註冊。', 'warning'); }
             } catch (err) { Swal.fire('錯誤', '連線失敗，請檢查設定。', 'error'); }
