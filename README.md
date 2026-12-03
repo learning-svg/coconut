@@ -5,7 +5,6 @@
     <title>椰菲英文 - 專屬學習儀表板</title>
     <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
     <meta name="color-scheme" content="light only">
     <meta name="supported-color-schemes" content="light">
     <style>
@@ -21,7 +20,6 @@
       html{ background:#FDFBF6 !important; -webkit-text-size-adjust:100%; forced-color-adjust:none; }
       *{ box-sizing:border-box; margin:0; padding:0; forced-color-adjust:none; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
       body{ font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Helvetica Neue","Microsoft JhengHei",sans-serif; background:#FDFBF6 !important; color:var(--coffee-deep); padding:0 0 40px; -webkit-font-smoothing:antialiased; min-height:100vh; }
-
       /* 載入畫面 */
       #loading-screen{ position:fixed; inset:0; background:#FDFBF6; display:flex; flex-direction:column; align-items:center; z-index:9999; overflow:hidden; }
       .skl{ background:linear-gradient(90deg, #EFE9DF 25%, #F7F3EC 50%, #EFE9DF 75%); background-size:200% 100%; border-radius:8px; animation:skl-shine 1.3s ease-in-out infinite; }
@@ -31,65 +29,52 @@
       .spinner{ width:40px; height:40px; border:3px solid var(--line); border-top-color:var(--coffee); border-radius:50%; animation:spin 1s linear infinite; margin-bottom:15px; }
       #loading-text{ color:var(--text-soft); font-size:14px; }
       @keyframes spin{ to{ transform:rotate(360deg); } }
-
       /* 分頁 (檔案夾效果) */
       .header{ background:#FDFBF6; padding-top:14px; position:sticky; top:0; z-index:100; }
       .tabs-container{ display:flex; gap:6px; overflow-x:auto; padding:0 18px; scrollbar-width:none; border-bottom:1.5px solid var(--coffee-light); }
       .tabs-container::-webkit-scrollbar{ display:none; }
       .tab{ font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Helvetica Neue","Microsoft JhengHei",sans-serif; font-weight:600; font-size:15px; padding:11px 22px 12px; border-radius:14px 14px 0 0; white-space:nowrap; color:var(--text-soft); cursor:pointer; border:1.5px solid transparent; border-bottom:none; }
       .tab.active{ color:var(--coffee-deep); border-color:var(--coffee-light); background:#FDFBF6; margin-bottom:-1.5px; }
-
       .content-container{ padding:20px 18px; }
-
       /* 學生標題 + 堂數膠囊 */
       .student-summary{ text-align:center; margin-bottom:20px; }
       .student-summary h2{ font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Helvetica Neue","Microsoft JhengHei",sans-serif; font-weight:700; font-size:24px; color:var(--coffee-deep); margin-bottom:10px; }
       .badge-pill{ display:inline-flex; align-items:center; gap:8px; background:#FDFBF6; border:2px solid var(--coffee); border-radius:22px; padding:6px 18px; font-size:14px; font-weight:700; color:var(--coffee-deep); }
-
       /* 卡片 */
       .card{ background:#FDFBF6; border-radius:16px; padding:20px; margin-bottom:16px; border:2px solid var(--coffee); }
       .card-title{ font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Helvetica Neue","Microsoft JhengHei",sans-serif; font-weight:700; font-size:17px; color:var(--coffee-deep); margin-bottom:14px; }
-
       /* 箭頭切換 */
       .prog-arrow{ width:30px; height:30px; border-radius:50%; border:2px solid var(--coffee); color:var(--coffee); display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:700; cursor:pointer; background:#FDFBF6; user-select:none; }
       .prog-arrow.off{ border-color:var(--line); color:var(--line); }
-
       .material-text{ font-size:15px; font-weight:700; color:var(--coffee-deep); margin-bottom:10px; line-height:1.5; }
       #class-date-row{ font-weight:500 !important; color:var(--text-soft) !important; font-size:13px !important; }
-
       /* 回饋泡泡 */
       .feedback-bubble{ background:var(--paper); border-radius:6px 16px 16px 16px; padding:14px 16px; border:1.5px solid var(--line); margin-top:6px; }
-
       /* 作業 */
       .homework-box{ display:flex; align-items:center; gap:10px; margin-top:16px; padding-top:16px; border-top:1.5px dashed var(--line); }
       .hw-badge{ background:var(--blush); color:#fff; font-size:12px; font-weight:700; padding:6px 12px; border-radius:10px; white-space:nowrap; }
       .hw-content{ font-size:14px; line-height:1.5; word-break:break-word; }
       .hw-content a{ color:var(--blush); font-weight:700; text-decoration:underline; }
-
       /* 課表列 */
       .class-item{ display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1.5px solid var(--line); }
       .class-item:last-child{ border-bottom:none; }
       .class-info{ display:flex; flex-direction:column; gap:3px; }
       .class-date{ font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Helvetica Neue","Microsoft JhengHei",sans-serif; font-weight:600; font-size:16px; color:var(--coffee-deep); }
       .class-type{ font-size:12px; color:var(--text-soft); }
-
       /* 按鈕 */
       .btn-cancel{ background:#FDFBF6; border:2px solid var(--coffee); color:var(--coffee); padding:8px 16px; border-radius:12px; font-weight:700; font-size:13px; cursor:pointer; white-space:nowrap; font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Helvetica Neue","Microsoft JhengHei",sans-serif; }
       .btn-cancel:active{ background:var(--paper); }
       .btn-cancel:disabled{ background:var(--paper); border-color:var(--line); color:var(--text-soft); cursor:not-allowed; }
-
       /* 星星鼓勵條 */
       .cheer{ display:flex; align-items:center; gap:12px; background:#FDFBF6; border:2px solid var(--coffee); border-radius:16px; padding:14px 18px; margin-bottom:16px; }
       .cheer .star{ font-size:22px; color:var(--star); flex-shrink:0; line-height:1; }
       .cheer .cheer-text{ flex:1; text-align:center; }
       .cheer .en{ font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Helvetica Neue","Microsoft JhengHei",sans-serif; font-weight:700; font-size:15px; color:var(--coffee); }
       .cheer .zh{ font-size:12px; color:var(--text-soft); margin-top:3px; }
-
       /* 品牌條 */
       .brand-bar{ padding:16px 18px 4px; }
       .brand-name{ font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Helvetica Neue","Microsoft JhengHei",sans-serif; font-weight:700; font-size:18px; color:var(--coffee-deep); }
       .brand-sub{ font-size:11px; color:var(--text-soft); margin-top:-2px; }
-
       /* 特殊頁面 (email/價格/預約/退費) 共用 */
       .sv-wrap{ padding:24px 18px; }
       .sv-center{ text-align:center; padding:50px 24px; color:var(--text-soft); }
@@ -107,7 +92,6 @@
     </style>
 </head>
 <body>
-
     <div id="loading-screen">
         <div class="brand-bar" style="width:100%; max-width:500px;">
             <div class="brand-name">Coconut English</div>
@@ -122,24 +106,18 @@
             <div class="skl-card"><div class="skl" style="width:50%; height:18px; margin-bottom:12px;"></div><div class="skl" style="width:100%; height:14px; margin-bottom:8px;"></div><div class="skl" style="width:70%; height:14px;"></div></div>
         </div>
     </div>
-
     <!-- 特殊畫面容器 (email註冊 / 價格優惠 / 預約體驗 / 退費擋) -->
     <div id="special-view" style="display:none;"></div>
-
     <div class="brand-bar" id="brand-bar" style="display:none;">
         <div class="brand-name">Coconut English</div>
         <div class="brand-sub">椰菲英文 · 專屬學習區</div>
     </div>
-
     <div class="header" id="header" style="display: none;"><div class="tabs-container" id="tabs-container"></div></div>
-
     <!-- 價格優惠 / 課程須知 分頁的內容 -->
     <div class="content-container" id="info-content" style="display:none;"></div>
-
     <div class="content-container" id="main-content" style="display:none;">
         <div id="student-switch" style="display:none; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:16px;"></div>
         <div class="student-summary"><h2 id="display-name">學生姓名</h2><div class="badge-pill" id="display-remaining">剩餘堂數：- 堂</div></div>
-
         <div class="cheer">
             <span class="star">&#10022;</span>
             <div class="cheer-text">
@@ -148,7 +126,6 @@
             </div>
             <span class="star">&#10022;</span>
         </div>
-
         <div class="card">
             <h3 class="card-title" style="display:flex; justify-content:space-between; align-items:center;">
                 <span>上次上課進度</span>
@@ -163,12 +140,10 @@
             <div class="feedback-bubble">
                 <div style="font-size:11px; color:var(--leaf); font-weight:700; letter-spacing:.5px; margin-bottom:6px;">TEACHER'S FEEDBACK</div>
                 <div style="font-style:italic; color:var(--coffee-deep); font-size:14px; line-height:1.6; word-break:break-word;"><span id="display-feedback-en">Loading...</span></div>
-                <div id="feedback-zh-row" style="margin-top:8px; padding-top:8px; border-top:1px solid var(--line); font-size:14px; color:var(--coffee-deep); word-break:break-word;"><span id="display-feedback-zh"></span></div>
             </div>
             <div id="class-notes" style="display:none; margin-top:14px;"></div>
             <div class="homework-box" id="homework-container"><div class="hw-badge">課後作業</div><div class="hw-content" id="display-homework"></div></div>
         </div>
-
         <div class="card">
             <h3 class="card-title">繳交作業 / 留言給老師</h3>
             <textarea id="hw-message" placeholder="老師好，這是我的功課 (Teacher, this is my homework...)" style="width:100%; height:70px; margin-bottom:14px; border-radius:12px; border:2px solid var(--border-color); padding:10px; font-size:14px; resize:none; background:#FDFBF6; color:var(--coffee-deep); font-family:inherit;"></textarea>
@@ -176,10 +151,8 @@
             <div style="font-size:12px; color:var(--text-soft); margin-bottom:14px; line-height:1.6;">可一次選擇多張，最多 5 個檔案；照片會自動壓縮，上傳更快</div>
             <button class="btn-cancel" style="width:100%; background:var(--blush); color:#fff; border-color:var(--blush);" onclick="submitHomeworkToTeacher()">送出給老師</button>
         </div>
-
         <div class="card"><h3 class="card-title">未來兩週課表</h3><div id="upcoming-list"></div></div>
     </div>
-
     <!-- 老師專用介面 (全英文) -->
     <div class="brand-bar" id="teacher-brand-bar" style="display:none;">
         <div class="brand-name">Coconut English</div>
@@ -209,7 +182,6 @@
         //    Worker 出錯或 8 秒沒回應 → 自動改走 GAS；要完全停用 Worker 把 USE_WORKER 改成 false
         const WORKER_URL = "https://coconut-api.learning-6c8.workers.dev";
         const USE_WORKER = true;
-
         // 👑 請求統一入口：先試 Worker，失敗自動退回 GAS
         //    extra = 額外參數，例如 '&email=xxx'
         async function apiGet(action, extra) {
@@ -229,7 +201,6 @@
             const res = await fetch(GAS_WEB_APP_URL + qs);
             return await res.json();
         }
-
         let studentDataList = [];
         let currentUserId = "";
         let currentTabIndex = 0;
@@ -255,7 +226,6 @@
         }
         function detectLeaveMode() { return hasView('leave'); }
         function detectAgreeMode() { return hasView('agree'); }
-
         async function initializeApp() {
             try {
                 LEAVE_MODE = detectLeaveMode();           // init 前先判斷一次 (liff.state 形式)
@@ -269,7 +239,6 @@
                 routeByResult(result);
             } catch (err) { document.getElementById('loading-text').innerText = "LIFF 初始化失敗，請在 LINE 內開啟。"; }
         }
-
         // 👑 依後端回傳的 role/status 分流到對應畫面
         function routeByResult(result) {
             const role = result.role;
@@ -286,7 +255,6 @@
             // role === 'student'
             renderStudentResult(result);
         }
-
         // 👑 退費 → 擋畫面
         function showRefundedBlock() {
             document.getElementById('loading-screen').style.display = 'none';
@@ -298,7 +266,6 @@
                 <div style="font-size:14px;">如有疑問請聯繫客服</div>
             </div>`;
         }
-
         // 👑 email 註冊頁 (nextView = 填完後要去的頁面)
         let pendingNextView = null;
         function showEmailRegister(nextView) {
@@ -319,7 +286,6 @@
                 <button id="email-submit" onclick="submitEmail()" class="sv-btn">送出</button>
             </div>`;
         }
-
         async function submitEmail() {
             const email = document.getElementById('email-input').value.trim();
             const errEl = document.getElementById('email-error');
@@ -348,7 +314,6 @@
                 btn.disabled = false; btn.innerText = '送出';
             }
         }
-
         // 👑 Email 登記成功過場畫面
         function showEmailSuccess() {
             const box = document.getElementById('special-view');
@@ -361,7 +326,6 @@
             </div>`;
             box.style.display = 'block';
         }
-
         // 👑 課程須知條文（2026-11-27 改版：分章節，條次連續編號 1–15）
         //    同意頁與學生專區的「課程須知」分頁共用同一份
         const COURSE_TERMS = [
@@ -402,7 +366,6 @@
                 { n: 15, text: '本須知於報價時一併提供，學員享有 3 日審閱期。學員完成付款，即表示已詳閱並同意本須知全部內容。' }
             ]}
         ];
-
         // 👑 把條文渲染成 HTML（同意頁與課程須知分頁共用）
         function renderTermsItems() {
             return COURSE_TERMS.map((sec, si) => {
@@ -418,7 +381,6 @@
                 return `<div style="font-size:14px; font-weight:700; color:var(--coffee); margin:${si === 0 ? '0' : '18px'} 0 10px; padding-bottom:6px; border-bottom:1.5px solid var(--border-color);">${sec.heading}</div>${items}`;
             }).join('');
         }
-
         // 👑 價格與優惠內容 (價格頁與學生專區的「價格優惠」分頁共用)
         function buildPricingHtml() {
             return `<div class="sv-section-title">課程價格</div>
@@ -438,7 +400,6 @@
                     ${priceRow('優惠方案 4', '邀請好友折 100', true)}
                 </div>`;
         }
-
         // 👑 課程須知內容 (唯讀，不含勾選與同意按鈕)
         function buildTermsHtml() {
             const items = renderTermsItems();
@@ -453,7 +414,6 @@
                 ${agreed}
                 <div style="font-size:12px; color:var(--text-soft); text-align:center; margin-bottom:10px;">如對條款有疑問，請聯繫客服，謝謝您</div>`;
         }
-
         // 👑 課程須知同意頁 (第一次登入、填完 email 後顯示)
         let agreementNextView = null;
         function showAgreementPage(nextView) {
@@ -475,7 +435,6 @@
                 <button id="agree-btn" onclick="submitAgreement()" class="sv-btn" disabled style="opacity:0.45; cursor:not-allowed;">確認同意</button>
             </div>`;
         }
-
         // 👑 勾選後才啟用「確認同意」按鈕
         function toggleAgreeBtn() {
             const checked = document.getElementById('agree-check').checked;
@@ -484,7 +443,6 @@
             btn.style.opacity = checked ? '1' : '0.45';
             btn.style.cursor = checked ? 'pointer' : 'not-allowed';
         }
-
         async function submitAgreement() {
             const btn = document.getElementById('agree-btn');
             const errEl = document.getElementById('agree-error');
@@ -519,7 +477,6 @@
                 btn.disabled = false; btn.innerText = '確認同意'; btn.style.opacity = '1'; btn.style.cursor = 'pointer';
             }
         }
-
         // 👑 價格 + 優惠頁 (Trial / 結訓)
         // 👑 非正式學生 (體驗課 / 結訓 / 新好友)：只顯示「價格優惠」與「課程須知」兩個分頁
         function showPricingPage() {
@@ -538,7 +495,6 @@
                 <span style="font-size:15px; color:var(--blush); font-weight:600;">${price}</span>
             </div>`;
         }
-
         // 👑 2026-10-25：Memo 空白 / 未建檔的新好友 → 改顯示「課程須知」
         //    分頁列一樣是「價格優惠｜課程須知」，預設停在課程須知
         function showTermsPage() {
@@ -551,7 +507,6 @@
             box.innerHTML = buildTermsHtml();
             box.style.display = 'block';
         }
-
         // 👑 預約體驗頁 (目前未使用，保留供日後啟用)
         function showBookingPage() {
             document.getElementById('loading-screen').style.display = 'none';
@@ -563,8 +518,6 @@
                 <div style="font-size:14px;">預約功能即將開放，敬請期待 😊</div>
             </div>`;
         }
-
-
         // 👑 請假模式：只顯示「未來兩週的課 + 申請請假」，不進學生專區
         async function renderLeaveMode(result) {
             document.getElementById('loading-screen').style.display = 'none';
@@ -572,7 +525,6 @@
             box.style.display = 'block';
             box.innerHTML = `<div class="sv-wrap"><div class="sv-section-title">申請請假</div>
                 <div class="card"><div style="text-align:center; color:var(--text-soft); padding:10px 0;">課表載入中...</div></div></div>`;
-
             // 第一段沒有課表 → 補抓完整資料
             let data = result.data;
             if (!data || result.partial) {
@@ -581,11 +533,9 @@
             }
             renderLeaveList(data);
         }
-
         function renderLeaveList(dataList) {
             const box = document.getElementById('special-view');
             let html = `<div class="sv-wrap"><div class="sv-section-title">申請請假</div>`;
-
             let hasAny = false;
             (dataList || []).forEach((student, sIdx) => {
                 const classes = student.upcomingClasses || [];
@@ -614,11 +564,9 @@
                 });
                 html += `</div>`;
             });
-
             if (!hasAny) {
                 html += `<div class="card"><div style="text-align:center; color:var(--text-soft); padding:15px 0;">目前未來兩週尚無排課紀錄喔！</div></div>`;
             }
-
             html += `<div style="font-size:13px; color:var(--text-soft); line-height:1.7; margin:4px 2px 16px;">
                 ・請假、改期請於上課前 1 小時通知；課程開始後才通知或未通知者，該堂課視為已上課。<br>
                 ・同一固定時段請假累計達 2 次（含）以上，平台將不再保留該時段，需重新預約。<br>
@@ -626,7 +574,6 @@
                 <button class="sv-btn" style="background:#FDFBF6; color:var(--coffee); border:2px solid var(--coffee);" onclick="location.href=location.pathname">回到學生專區</button></div>`;
             box.innerHTML = html;
         }
-
         // 👑 家長資料渲染 (從 getInit 拿到的結果直接用，不再另外 fetch)
         function renderStudentResult(result) {
             if (LEAVE_MODE) { renderLeaveMode(result); return; }
@@ -643,7 +590,6 @@
                 document.getElementById('loading-text').innerText = result.message || "找不到您的專屬課程資料，請確認是否綁定。";
             }
         }
-
         // 👑 分段載入第二段：背景抓課表與上課進度，抓到後重新渲染
         async function loadDetailsInBackground() {
             try {
@@ -657,7 +603,6 @@
                 console.log('背景載入詳細資料失敗', err);
             }
         }
-
         // 👑 老師資料渲染 (從 getInit 拿到的結果直接用)
         function renderTeacherResult(result) {
             if (result.status === 'success') {
@@ -670,7 +615,6 @@
                 document.getElementById('loading-text').innerText = result.message || "Unable to load teacher data.";
             }
         }
-
         // ==========================================
         //   👑 老師端：抓資料 + 渲染三分頁
         // ==========================================
@@ -680,11 +624,9 @@
                 renderTeacherResult(result);
             } catch (err) { document.getElementById('loading-text').innerText = "Connection failed. Please try again."; }
         }
-
         function esc(s) {
             const d = document.createElement('div'); d.textContent = (s == null ? '' : s); return d.innerHTML;
         }
-
         function renderTeacher() {
             document.getElementById('t-name').innerText = teacherData.teacherName;
             // 分頁1 今日
@@ -698,20 +640,17 @@
             // 分頁2 回饋作業
             document.getElementById('t-tab-feedback').innerHTML = renderFeedbackCards(teacherData.studentRecords);
         }
-
         // 👑 v5：老師端「提醒上課」按鈕
         //    上課時間到了才出現，按下後 3 分鐘內不能再按 (後端也會再擋一次)
         const REMIND_COOLDOWN_MS = 3 * 60 * 1000;  // 按過之後等 3 分鐘
         let remindCooldown = {};                   // courseKey → 可以再按的時間
         let remindUsed = {};                       // courseKey → 今天已經提醒幾次
         const REMIND_MAX_PER_DAY = 3;              // 每堂課每天最多 3 次 (後端也會擋)
-
         function renderTodayTab() {
             const box = document.getElementById('t-tab-today');
             if (!box || !teacherData || !teacherData.today) return;
             box.innerHTML = (window.__todayAvailBtn || '') + renderScheduleCards(teacherData.today, "No classes today.");
         }
-
         function remindButtonHtml(c, idx) {
             if (c.cancelled || !c.startTimeMs) return '';
             const now = Date.now();
@@ -733,7 +672,6 @@
                         : `&#128276; Remind student${used > 0 ? ` (${used}/${REMIND_MAX_PER_DAY})` : ''}`;
             return `<button onclick="sendRemind(${idx})" ${disabled ? 'disabled' : ''} style="width:100%;margin-top:12px;padding:11px;border-radius:12px;font-weight:700;font-size:14px;cursor:${disabled ? 'not-allowed' : 'pointer'};font-family:inherit;border:2px solid ${disabled ? 'var(--line)' : 'var(--blush)'};background:${disabled ? 'var(--paper)' : 'var(--blush)'};color:${disabled ? 'var(--text-soft)' : '#fff'};">${label}</button>`;
         }
-
         async function sendRemind(idx) {
             const c = teacherData.today[idx];
             if (!c) return;
@@ -751,7 +689,6 @@
                 cancelButtonText: 'Cancel'
             });
             if (!confirmed.isConfirmed) return;
-
             Swal.fire({ title: 'Sending...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
             try {
                 // 提醒上課走 Worker (需在 Cloudflare 設定 LINE_TOKEN)
@@ -778,7 +715,6 @@
             }
             renderTodayTab();
         }
-
         function renderScheduleCards(list, emptyMsg) {
             if (!list || list.length === 0) return `<div style="text-align:center;color:#6c757d;padding:20px 0;">${emptyMsg}</div>`;
             return list.map((c, idx) => {
@@ -802,7 +738,6 @@
                 </div>`;
             }).join('');
         }
-
         function renderFeedbackCards(records) {
             if (!records || records.length === 0) return `<div style="text-align:center;color:#6c757d;padding:20px 0;">No students today.</div>`;
             return records.map(r => {
@@ -842,7 +777,6 @@
                 </div>`;
             }).join('');
         }
-
         function switchTeacherTab(idx) {
             document.querySelectorAll('#teacher-tabs .tab').forEach(t => t.classList.remove('active'));
             document.querySelector(`#teacher-tabs .tab[data-ttab="${idx}"]`).classList.add('active');
@@ -857,7 +791,6 @@
                 sum.style.display = 'none'; // Feedback 分頁不顯示日期膠囊
             }
         }
-
         async function fetchDashboardData(userId) {
             try {
                 const result = await apiGet('getDashboard');
@@ -870,7 +803,6 @@
                 } else { document.getElementById('loading-text').innerText = result.message || "找不到您的專屬課程資料，請確認是否綁定。"; }
             } catch (err) { document.getElementById('loading-text').innerText = "連線失敗，請檢查網路或稍後再試。"; }
         }
-
         // 👑 分頁列：課程紀錄 / 價格優惠 / 課程須知
         //    withRecord = false 時 (體驗課、結訓、新好友) 只有價格優惠與課程須知
         function renderTabs(withRecord, defaultTabName) {
@@ -886,7 +818,6 @@
                 box.style.display = 'block';
                 window.scrollTo(0, 0);
             };
-
             const tabs = [];
             if (withRecord !== false) {
                 tabs.push(['課程紀錄', () => {
@@ -898,7 +829,6 @@
             }
             tabs.push(['價格優惠', () => showInfo(buildPricingHtml)]);
             tabs.push(['課程須知', () => showInfo(buildTermsHtml)]);
-
             // 👑 預設選取哪一個分頁：有指定就用指定的，沒有就第一個
             let activeIndex = 0;
             if (defaultTabName) {
@@ -913,7 +843,6 @@
                 container.appendChild(tab);
             });
         }
-
         // 👑 同一家庭多位學生時，用膠囊按鈕在「課程紀錄」裡切換
         function renderStudentSwitch() {
             const box = document.getElementById('student-switch');
@@ -927,7 +856,6 @@
             ).join('');
             box.style.display = 'flex';
         }
-
         // 👑 顯示目前索引的那筆進度紀錄 (教材/回饋/作業/日期)
         // 👑 課堂筆記：老師在 class record 填的五個欄位。
         //    英文學習內容（更正、單字、發音）維持原文不翻譯。
@@ -936,20 +864,15 @@
             const box = document.getElementById('class-notes');
             if (!box) return;
             if (!notes) { box.style.display = 'none'; box.innerHTML = ''; return; }
-
             const lines = t => (t || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
-
             const block = (title, inner) => inner
                 ? `<div style="margin-bottom:12px;">
                      <div style="font-size:11px; font-weight:700; letter-spacing:.5px; color:var(--leaf); margin-bottom:5px;">${title}</div>
                      ${inner}</div>` : '';
-
             const plain = t => lines(t).map(x =>
                 `<div style="font-size:13px; line-height:1.65; color:var(--coffee-deep);">${esc(x)}</div>`).join('');
-
             const bullets = t => lines(t).map(x =>
                 `<div style="font-size:13px; line-height:1.65; color:var(--coffee-deep); display:flex; gap:6px;"><span style="color:var(--blush);">•</span><span>${esc(x.replace(/^[-\u30fb\u2022]\s*/, ''))}</span></div>`).join('');
-
             const corrections = t => lines(t).map(x => {
                 const m = x.split(/\s*(?:->|=>|\u2192)\s*/);
                 if (m.length >= 2) {
@@ -959,26 +882,21 @@
                 }
                 return `<div style="font-size:13px; line-height:1.65; color:var(--coffee-deep); margin-bottom:6px;">${esc(x)}</div>`;
             }).join('');
-
             let html = '';
             html += block('✅ GOOD', plain(notes.good));
             html += block('🎯 WORK ON', plain(notes.workOn));
             html += block('✏️ CORRECTIONS', corrections(notes.corrections));
             html += block('📚 NEW WORDS / GRAMMAR', bullets(notes.newWords));
             html += block('🗣️ PRONUNCIATION', bullets(notes.pronunciation));
-
             if (!html) { box.style.display = 'none'; box.innerHTML = ''; return; }
-
             box.style.display = 'block';
             box.innerHTML = `<div style="border:1.5px solid var(--border-color); border-radius:14px; padding:14px; background:#FDFBF6;">
                 <div style="font-size:12px; font-weight:700; color:var(--coffee); letter-spacing:.5px; margin-bottom:12px; padding-bottom:8px; border-bottom:1.5px dashed var(--line);">📘 CLASS NOTES　課堂筆記</div>
                 ${html}</div>`;
         }
-
         function renderProgress() {
             const rec = progressRecords[currentProgressIndex];
             if (!rec) return;
-
             // 上課日期
             const dateRow = document.getElementById('class-date-row');
             if (rec.classDate) {
@@ -991,8 +909,6 @@
             document.getElementById('display-material').innerText = rec.material;
             // 回饋
             document.getElementById('display-feedback-en').innerText = rec.feedbackEn;
-            document.getElementById('display-feedback-zh').innerText = rec.feedbackZh;
-            document.getElementById('feedback-zh-row').style.display = rec.feedbackZh ? 'block' : 'none';
             // 👑 課堂筆記（2026-11-30）
             renderClassNotes(rec.notes);
             // 作業 (跟著切換)
@@ -1020,7 +936,6 @@
                     hwContentEl.textContent = hwText;
                 }
             }
-
             // 箭頭與頁碼 (只有超過1筆才顯示切換)
             const nav = document.getElementById('progress-nav');
             if (progressRecords.length > 1) {
@@ -1039,7 +954,6 @@
                 nav.style.display = 'none';
             }
         }
-
         // 👑 箭頭切換：dir = -1(較新) / +1(較舊)
         function changeProgress(dir) {
             const newIndex = currentProgressIndex + dir;
@@ -1047,7 +961,6 @@
             currentProgressIndex = newIndex;
             renderProgress();
         }
-
         function renderStudentData(index) {
             currentTabIndex = index; const data = studentDataList[index];
             renderStudentSwitch();
@@ -1066,7 +979,6 @@
             }
             currentProgressIndex = 0;
             renderProgress();
-
             const listContainer = document.getElementById('upcoming-list'); listContainer.innerHTML = '';
             if (data.upcomingClasses.length === 0) {
                 // 👑 第一段尚未取得課表 → 顯示載入中；已取得但真的沒課 → 顯示無排課
@@ -1075,10 +987,8 @@
                     : '<div style="text-align:center; color:var(--text-soft); padding:15px 0;">目前未來兩週尚無排課紀錄喔！</div>';
                 return;
             }
-
             data.upcomingClasses.forEach(course => {
                 const item = document.createElement('div'); item.className = 'class-item';
-
                 if (course.cancelled) {
                     // 👑 已請假的課：日期時間劃掉 + 灰色 + 「請假」標籤 (保留時段、標註請假)
                     item.innerHTML = `<div class="class-info"><span class="class-date" style="text-decoration:line-through; color:var(--text-soft);">${course.dateStr}（${course.weekday}）${course.timeStr}</span><span class="class-type" style="color:#ADB5BD;">${data.courseType} Course</span></div>`;
@@ -1098,7 +1008,6 @@
                 listContainer.appendChild(item);
             });
         }
-
         // 👑 請假成功後，在該學生卡片最上方即時插入／更新橘色提醒框（不用關掉重開）
         function updateLeaveNotice(buttonElement, n) {
             const card = buttonElement.closest('.card');
@@ -1115,7 +1024,6 @@
             notice.innerHTML = `<div style="font-size:14px; font-weight:700; color:#7A4A2B; margin-bottom:8px;">這堂課本月已請假 ${n} 次</div>
                 <div style="font-size:13px; color:#7A4A2B; line-height:1.6; border-top:1px solid rgba(122,74,43,0.2); padding-top:8px;"><b>請假規範</b><br>同一固定時段請假累計達 2 次（含）以上，平台將不再保留該時段，需重新預約。<br>如需保留原本的上課時間，請告知客服，謝謝您</div>`;
         }
-
         function handleCancelClass(eventId, startTimeMs, buttonElement) {
             // 👑 請假要填原因，系統會翻成英文讓老師看得懂
             Swal.fire({
@@ -1176,10 +1084,8 @@
                 }
             });
         }
-
         // 👑 一次最多幾個檔案
         const MAX_HW_FILES = 5;
-
         // 👑 把檔案轉成上傳用的 base64。
         //    照片先縮到長邊 1600px、JPEG 85%，一張 3MB 的手機照通常會降到 300KB 左右，
         //    這樣一次傳 5 張也不會超過 Apps Script 的請求上限。壓縮失敗時退回原檔。
@@ -1218,15 +1124,12 @@
                 img.src = url;
             });
         }
-
         async function submitHomeworkToTeacher() {
             const fileInput = document.getElementById('hw-file');
             const message = document.getElementById('hw-message').value.trim();
             const currentStudent = studentDataList[currentTabIndex].studentName;
-
             if (!fileInput.files.length && !message) { Swal.fire('提示', '請選擇檔案或輸入留言！', 'info'); return; }
             Swal.fire({ title: '上傳分發中...', text: '正在將檔案安全投遞給外師，請勿關閉', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-
             try {
                 // 👑 2026-11-23：改為支援多檔（最多 5 個），照片先在手機端壓縮再上傳
                 const picked = Array.from(fileInput.files || []);
@@ -1240,13 +1143,11 @@
                     }
                     filesData.push(await fileToPayload(file));
                 }
-
                 const response = await fetch(GAS_WEB_APP_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify({ action: 'uploadHomework', studentName: currentStudent, userId: currentUserId, message: message, filesData: filesData })
                 });
-
                 const resultJson = await response.json();
                 if (resultJson.status === 'success') {
                     const cnt = Number(resultJson.fileCount) || 0;
@@ -1255,7 +1156,6 @@
                 } else { Swal.fire('提示', resultJson.message || '分發失敗，外師目前可能未綁定 LINE 註冊。', 'warning'); }
             } catch (err) { Swal.fire('錯誤', '連線失敗，請檢查設定。', 'error'); }
         }
-
         window.onload = initializeApp;
     </script>
 </body>
