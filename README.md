@@ -359,7 +359,7 @@
                     '多次無故缺課或頻繁改期，致無法正常排課；',
                     '對老師或平台人員有騷擾、辱罵等不當行為。'
                 ]},
-                { n: 13, text: '退費金額＝已付金額 -（已上堂數 x 定價 x 對應優惠折扣）。因學員違約（第 12 條第 1、4 款）而終止者，扣除 300 元手續費；因其他情形由平台終止者，不收手續費。' },
+                { n: 13, text: '退費金額＝已付金額 −（已上堂數 × 定價 × 優惠折扣）− 300 元手續費。優惠折扣依實際上課堂數重新計算：10 堂以內按原價，11–20 堂按 95 折，21–30 堂按 9 折，31 堂以上按 85 折。計算結果為負數時以 0 計，平台不向學員追收。因第 12 條第 2、3 款由平台終止者，不收手續費。' },
                 { n: 14, text: '退費款項匯入學員指定帳戶後，雙方因本契約所生之權利義務即結算完畢。' }
             ]},
             { heading: '八、審閱與同意', items: [
@@ -398,7 +398,28 @@
                     ${priceRow('優惠方案 2', '20堂享 9折')}
                     ${priceRow('優惠方案 3', '30堂享 85折')}
                     ${priceRow('優惠方案 4', '邀請好友折 100', true)}
+                </div>
+                <div class="sv-section-title">購課流程</div>
+                <div class="price-card">
+                    ${buyStep(1, '告訴我們想購買的堂數和固定上課時間')}
+                    ${buyStep(2, '我們確認老師時間後，提供付款資訊')}
+                    ${buyStep(3, '完成付款，就會幫您排入課表', true)}
+                    <button onclick="backToChat()" style="width:100%; margin-top:14px; background:var(--blush); color:#fff; border:none; border-radius:12px; padding:13px; font-size:15px; font-weight:700; font-family:inherit; cursor:pointer;">回聊天室告訴我們</button>
                 </div>`;
+        }
+        // 👑 購課流程的單一步驟
+        function buyStep(n, text, last) {
+            return `<div style="display:flex; gap:12px; align-items:flex-start; padding:12px 0; ${last ? '' : 'border-bottom:1px solid #EEE;'}">
+                <span style="flex-shrink:0; width:24px; height:24px; border-radius:50%; background:var(--blush); color:#fff; font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; margin-top:1px;">${n}</span>
+                <span style="font-size:14px; line-height:1.65; color:var(--coffee-deep);">${text}</span>
+            </div>`;
+        }
+        // 👑 關閉 LIFF 回到聊天室；在一般瀏覽器則改開官方帳號
+        function backToChat() {
+            try {
+                if (typeof liff !== 'undefined' && liff.closeWindow) { liff.closeWindow(); return; }
+            } catch (e) {}
+            location.href = 'https://line.me/R/ti/p/@559awgvc';
         }
         // 👑 課程須知內容 (唯讀，不含勾選與同意按鈕)
         function buildTermsHtml() {
