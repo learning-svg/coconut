@@ -1,4 +1,3 @@
-<!DOCTYPE html>
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
@@ -751,13 +750,13 @@
                 // 👑 2026-12-29：密碼改放按鈕下方整串顯示，不再擠在按鈕裡被截斷。
                 //    user-select:all → 點一下就整串選起來，剪貼簿被擋時還能手動複製。
                 const pass = r.passcode
-                    ? `<div style="flex:1; min-width:0;">
-                         <button class="btn-cancel" onclick="copyPasscode(this, ${i})" data-pass="${esc(r.passcode)}"
-                                 style="width:100%; padding:10px 8px; font-size:13px;">複製密碼</button>
-                         <div style="font-size:11px; color:var(--text-soft); text-align:center; margin-top:5px;
-                                     line-height:1.5; word-break:break-all; user-select:all; -webkit-user-select:all;
-                                     font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">${esc(r.passcode)}</div>
-                       </div>`
+                    ? `<button class="btn-cancel" onclick="copyPasscode(this, ${i})" data-pass="${esc(r.passcode)}"
+                               style="flex:1; min-width:0; padding:8px; font-size:13px; line-height:1.3;">
+                         <span class="pc-label" style="display:block;">複製密碼</span>
+                         <span style="display:block; font-size:11px; font-weight:400; color:var(--text-soft);
+                                      margin-top:3px; word-break:break-all;
+                                      font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">${esc(r.passcode)}</span>
+                       </button>`
                     : '';
 
                 const last = (i === list.length - 1);
@@ -789,10 +788,20 @@
         function copyPasscode(btn, idx) {
             const text = btn.getAttribute('data-pass') || '';
             if (!text) return;
+            // 👑 只換第一行的字，密碼那行留著，按鈕高度才不會跳動
             const done = () => {
-                const html = btn.innerHTML;
-                btn.innerHTML = '已複製 ✓';
-                setTimeout(() => { btn.innerHTML = html; }, 1500);
+                const label = btn.querySelector('.pc-label');
+                if (!label) {
+                    const html = btn.innerHTML;
+                    btn.innerHTML = '已複製 ✓';
+                    setTimeout(() => { btn.innerHTML = html; }, 1500);
+                    return;
+                }
+                if (label.dataset.busy) return;
+                label.dataset.busy = '1';
+                const old = label.textContent;
+                label.textContent = '已複製 ✓';
+                setTimeout(() => { label.textContent = old; delete label.dataset.busy; }, 1500);
             };
             try {
                 if (navigator.clipboard && navigator.clipboard.writeText) {
