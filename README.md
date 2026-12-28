@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
@@ -235,6 +236,7 @@
         }
 
         let studentDataList = [];
+        let recordingsAll = null;   // 👑 這位家長名下全部的錄影，依課程過濾後才渲染
         let currentUserId = "";
         let currentTabIndex = 0;
         let progressRecords = [];      // 👑 最近 N 筆進度紀錄
@@ -685,12 +687,25 @@
                 const res = await fetch(WORKER_URL + '?action=getRecordings&idToken=' + encodeURIComponent(idToken));
                 if (!res.ok) return;
                 const data = await res.json();
-                const list = (data && data.recordings) || [];
-                if (list.length === 0) return;           // 沒有錄影 → 什麼都不做
-                renderRecordings(list);
+                recordingsAll = (data && data.recordings) || [];
+                if (recordingsAll.length === 0) return;  // 沒有錄影 → 什麼都不做
+                renderRecordingsForCurrent();
             } catch (err) {
                 console.log('錄影載入失敗', err);
             }
+        }
+
+        // 👑 2026-12-29：一個家長可能有多門課，API 會一次回全部。
+        //    只渲染「目前這一門課」的錄影，否則切到妹妹的課還看到哥哥的錄影。
+        function renderRecordingsForCurrent() {
+            const box = document.getElementById('recording-card');
+            if (!box) return;
+            const cur = studentDataList[currentTabIndex];
+            const name = (cur && cur.studentName ? String(cur.studentName) : '').trim().toLowerCase();
+            const list = (recordingsAll || []).filter(r =>
+                String(r.courseKey || '').trim().toLowerCase() === name);
+            if (list.length === 0) { box.innerHTML = ''; box.style.display = 'none'; return; }
+            renderRecordings(list);
         }
 
         function renderRecordings(list) {
@@ -699,27 +714,50 @@
 
             const items = list.map((r, i) => {
                 const d = (r.classDate || '').split('-');
-                const dateTxt = d.length === 3 ? `${Number(d[1])}/${Number(d[2])}` : esc(r.classDate || '');
-                const wk = r.weekday ? `（${esc(r.weekday)}）` : '';
-                const head = `${dateTxt}${wk}　${esc(r.timeStr || '')}`.trim();
+                // 這幾段最後會一起丟進 esc(head)，所以這裡不要先跳脫，否則 & 會變成 &amp;
+                const dateTxt = d.length === 3 ? `${Number(d[1])}/${Number(d[2])}` : (r.classDate || '');
+                const wk = r.weekday ? `（${r.weekday}）` : '';
+                // 👑 2026-12-29：標題放「日期 + 課程名稱」。時間移到下面那行，
+                //    因為 Sheets 會把 09:59 存成小數，直接印會變一長串數字。
+                const head = `${dateTxt}${wk}　${r.courseKey || ''}`.trim();
 
+                // 上課時間 + 保留到期。到期剩 3 天以內時，到期那段獨立成警示框。
                 let expiry = '';
+                let warn = false;
+                let expiryTxt = '';
                 if (r.expiresAt) {
                     const e = r.expiresAt.split('-');
                     const eTxt = e.length === 3 ? `${Number(e[1])}/${Number(e[2])}` : esc(r.expiresAt);
                     const ewk = r.expiresWeekday ? `（${esc(r.expiresWeekday)}）` : '';
                     const n = (r.daysLeft === null || r.daysLeft === undefined) ? null : Number(r.daysLeft);
                     const left = (n === null) ? '' : `　·　剩 ${n} 天`;
-                    const warn = (n !== null && n <= EXPIRY_WARN_DAYS);
-                    expiry = `<div style="display:inline-block; font-size:12px; margin-top:3px; ${warn
-                        ? 'background:var(--warn-bg); border:1px solid var(--warn); color:var(--warn-text); padding:3px 9px; border-radius:8px; font-weight:700;'
-                        : 'color:var(--text-soft);'}">保留至 ${eTxt}${ewk}${left}</div>`;
+                    warn = (n !== null && n <= EXPIRY_WARN_DAYS);
+                    expiryTxt = `保留至 ${eTxt}${ewk}${left}`;
+                }
+                const timeTxt = r.timeStr ? esc(r.timeStr) : '';
+                if (warn) {
+                    // 警示框只包到期資訊，時間另外一行，避免整條變紅
+                    expiry = (timeTxt ? `<div style="font-size:12px; margin-top:3px; color:var(--text-soft);">${timeTxt}</div>` : '')
+                        + `<div style="display:inline-block; font-size:12px; margin-top:3px; background:var(--warn-bg);
+                             border:1px solid var(--warn); color:var(--warn-text); padding:3px 9px;
+                             border-radius:8px; font-weight:700;">${expiryTxt}</div>`;
+                } else {
+                    const joined = [timeTxt, expiryTxt].filter(Boolean).join('　·　');
+                    expiry = joined
+                        ? `<div style="font-size:12px; margin-top:3px; color:var(--text-soft);">${joined}</div>`
+                        : '';
                 }
 
+                // 👑 2026-12-29：密碼改放按鈕下方整串顯示，不再擠在按鈕裡被截斷。
+                //    user-select:all → 點一下就整串選起來，剪貼簿被擋時還能手動複製。
                 const pass = r.passcode
-                    ? `<button class="btn-cancel" onclick="copyPasscode(this, ${i})" data-pass="${esc(r.passcode)}"
-                         style="flex:1; min-width:0; padding:10px 8px; font-size:13px; overflow:hidden;
-                                text-overflow:ellipsis;">複製密碼 <span style="font-weight:400; color:var(--text-soft);">${esc(r.passcode)}</span></button>`
+                    ? `<div style="flex:1; min-width:0;">
+                         <button class="btn-cancel" onclick="copyPasscode(this, ${i})" data-pass="${esc(r.passcode)}"
+                                 style="width:100%; padding:10px 8px; font-size:13px;">複製密碼</button>
+                         <div style="font-size:11px; color:var(--text-soft); text-align:center; margin-top:5px;
+                                     line-height:1.5; word-break:break-all; user-select:all; -webkit-user-select:all;
+                                     font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">${esc(r.passcode)}</div>
+                       </div>`
                     : '';
 
                 const last = (i === list.length - 1);
@@ -729,7 +767,7 @@
                         <span style="font-size:12px; color:var(--text-soft); white-space:nowrap;">${esc(r.teacher || '')}</span>
                     </div>
                     ${expiry}
-                    <div style="display:flex; gap:10px; margin-top:11px;">
+                    <div style="display:flex; gap:10px; margin-top:11px; align-items:flex-start;">
                         ${pass}
                         <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer"
                            style="flex:1; min-width:0; background:var(--blush); color:#fff; border:2px solid var(--blush);
@@ -1186,6 +1224,7 @@
         function renderStudentData(index) {
             currentTabIndex = index; const data = studentDataList[index];
             renderStudentSwitch();
+            renderRecordingsForCurrent();   // 👑 切課程時錄影區塊跟著換
             document.getElementById('display-name').innerText = data.studentName;
             // 👑 顯示格式：已上 X / 購買 Y ・剩餘 Z 堂 (購買堂數為 0 時只顯示剩餘，避免出現 0/0)
             if (data.totalClasses > 0) {
