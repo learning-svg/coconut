@@ -170,6 +170,9 @@
             <div class="homework-box" id="homework-container"><div class="hw-badge">課後作業</div><div class="hw-content" id="display-homework"></div></div>
         </div>
 
+        <!-- 👑 2026-12-28：錄影移到繳交作業之前。順序＝進度 → 錄影 → 繳交作業 → 課表 -->
+        <div id="recording-card" style="display:none;"></div>
+
         <div class="card">
             <h3 class="card-title">繳交作業 / 留言給老師</h3>
             <textarea id="hw-message" placeholder="老師好，這是我的功課 (Teacher, this is my homework...)" style="width:100%; height:70px; margin-bottom:14px; border-radius:12px; border:2px solid var(--border-color); padding:10px; font-size:14px; resize:none; background:#FDFBF6; color:var(--coffee-deep); font-family:inherit;"></textarea>
@@ -177,8 +180,6 @@
             <div style="font-size:12px; color:var(--text-soft); margin-bottom:14px; line-height:1.6;">可一次選擇多張，最多 5 個檔案；照片會自動壓縮，上傳更快</div>
             <button class="btn-cancel" style="width:100%; background:var(--blush); color:#fff; border-color:var(--blush);" onclick="submitHomeworkToTeacher()">送出給老師</button>
         </div>
-
-        <div id="recording-card" style="display:none;"></div>
 
         <div class="card"><h3 class="card-title">未來兩週課表</h3><div id="upcoming-list"></div></div>
     </div>
