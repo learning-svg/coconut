@@ -754,7 +754,7 @@
                                style="flex:1; min-width:0; padding:8px; font-size:13px; line-height:1.3;">
                          <span class="pc-label" style="display:block;">複製密碼</span>
                          <span style="display:block; font-size:11px; font-weight:400; color:var(--text-soft);
-                                      margin-top:3px; word-break:break-all;
+                                      margin-top:3px; white-space:normal; overflow-wrap:anywhere; word-break:break-all;
                                       font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">${esc(r.passcode)}</span>
                        </button>`
                     : '';
